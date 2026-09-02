@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.umd.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <title>Markeditor</title>
+</head>
+
+<body>
+    <div class="app-shell">
+        <input class="sidebar-toggle" type="checkbox" id="sidebar-toggle" aria-hidden="true">
+
+        <header class="app-header">
+            <div class="header-brand">
+                <label class="icon-button menu-button" for="sidebar-toggle" aria-label="Abrir menu" title="Abrir menu">
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                </label>
+                <a class="brand" href="#" aria-label="Markeditor">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="brand-name">Markeditor</span>
+                </a>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-button" type="button" data-theme-toggle aria-label="Ativar tema escuro"
+                    title="Ativar tema escuro" aria-pressed="false">
+                    <i class="ri-moon-line" data-theme-icon aria-hidden="true"></i>
+                </button>
+                <button class="icon-button" type="button" aria-label="Configurações" title="Configurações">
+                    <i class="ri-settings-3-line" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <aside class="app-sidebar" aria-label="Menu principal">
+            <button class="sidebar-button" type="button" data-open-folder>
+                <i class="ri-folder-open-line" aria-hidden="true"></i>
+                <span>Abrir uma pasta</span>
+            </button>
+            <nav class="sidebar-sections" aria-label="Seções" data-section-list></nav>
+        </aside>
+
+        <label class="sidebar-backdrop" for="sidebar-toggle" aria-hidden="true"></label>
+        <main class="app-main" aria-label="Área de trabalho">
+            <p class="empty-message">Nenhum arquivo carregado</p>
+        </main>
+    </div>
+</body>
+
+</html>
