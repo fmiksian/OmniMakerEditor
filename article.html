@@ -29,6 +29,11 @@
             </div>
 
             <div class="header-actions">
+                <label class="header-article-search">
+                    <i class="ri-search-line" aria-hidden="true"></i>
+                    <input type="search" aria-label="Filtrar por título" placeholder="Filtrar por título"
+                        data-article-title-filter>
+                </label>
                 <button class="sidebar-button header-folder-button" type="button" data-new-article>
                     <i class="ri-file-add-line" aria-hidden="true"></i>
                     <span>New</span>
@@ -52,7 +57,11 @@
                 <span>Filtrar artigos</span>
                 <select data-article-filter>
                     <option value="all">All</option>
+                    <option value="backlog">Backlog</option>
+                    <option value="todo">Todo</option>
                     <option value="draft">Draft</option>
+                    <option value="ready">Ready</option>
+                    <option value="scheduled">Scheduled</option>
                     <option value="published">Published</option>
                 </select>
             </label>

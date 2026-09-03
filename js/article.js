@@ -8,13 +8,14 @@
     const FOLDER_HANDLE_KEY = "last-folder";
     const DARK_THEME = "dark";
     const LIGHT_THEME = "light";
-    const FRONTMATTER_STATUS_OPTIONS = ["draft", "published"];
+    const FRONTMATTER_STATUS_OPTIONS = ["backlog", "todo", "draft", "ready", "scheduled", "published"];
 
     const root = document.documentElement;
     const themeToggle = document.querySelector("[data-theme-toggle]");
     const themeIcon = document.querySelector("[data-theme-icon]");
     const newArticleButton = document.querySelector("[data-new-article]");
     const openFolderButton = document.querySelector("[data-open-folder]");
+    const articleTitleFilter = document.querySelector("[data-article-title-filter]");
     const articleFilter = document.querySelector("[data-article-filter]");
     const articleListContainer = document.querySelector("[data-article-list]");
     const appMain = document.querySelector(".app-main");
@@ -22,6 +23,7 @@
     let currentArticles = [];
     let currentDirectoryHandle = null;
     let selectedArticlePath = null;
+    let selectedArticleTitleFilter = "";
     let selectedArticleFilter = "all";
 
     const getStoredTheme = () => localStorage.getItem(THEME_STORAGE_KEY);
@@ -411,20 +413,30 @@
     };
 
     const getArticleDisplayTitle = (article) => article.frontmatter?.title?.trim() || article.name;
+    const normalizeSearchText = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 
     const renderArticleList = (articles) => {
         if (!articleListContainer) {
             return;
         }
 
-        const filteredArticles = selectedArticleFilter === "all"
-            ? articles
-            : articles.filter((article) => article.frontmatter?.status?.trim() === selectedArticleFilter);
+        const titleFilter = selectedArticleTitleFilter.trim();
+        const normalizedTitleFilter = titleFilter.length >= 2 ? normalizeSearchText(titleFilter) : "";
+        const filteredArticles = articles.filter((article) => {
+            const matchesStatus = selectedArticleFilter === "all"
+                || article.frontmatter?.status?.trim() === selectedArticleFilter;
+            const matchesTitle = !normalizedTitleFilter
+                || normalizeSearchText(getArticleDisplayTitle(article)).includes(normalizedTitleFilter);
+
+            return matchesStatus && matchesTitle;
+        });
 
         if (!filteredArticles.length) {
             const message = document.createElement("p");
             message.className = "sidebar-empty-message";
-            message.textContent = selectedArticleFilter === "all" ? "Nenhum .md encontrado" : "Nenhum artigo encontrado";
+            message.textContent = selectedArticleFilter === "all" && !normalizedTitleFilter
+                ? "Nenhum .md encontrado"
+                : "Nenhum artigo encontrado";
             articleListContainer.replaceChildren(message);
             return;
         }
@@ -930,6 +942,10 @@
     };
 
     selectedArticleFilter = getStoredArticleFilter();
+    articleTitleFilter?.addEventListener("input", () => {
+        selectedArticleTitleFilter = articleTitleFilter.value;
+        renderArticleList(currentArticles);
+    });
     if (articleFilter) {
         articleFilter.value = selectedArticleFilter;
         articleFilter.addEventListener("change", () => {
