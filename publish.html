@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/publish.js" defer></script>
+    <title>Markeditor | Publicar</title>
+</head>
+
+<body>
+    <div class="app-shell">
+        <input class="sidebar-toggle" type="checkbox" id="sidebar-toggle" aria-hidden="true">
+
+        <header class="app-header">
+            <div class="header-brand">
+                <label class="icon-button menu-button publish-menu-button" for="sidebar-toggle" aria-label="Abrir menu"
+                    title="Abrir menu">
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                </label>
+                <a class="icon-button back-button" href="index.html" aria-label="Voltar" title="Voltar">
+                    <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                </a>
+                <a class="brand" href="index.html" aria-label="Markeditor">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="brand-name">Markeditor</span>
+                </a>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-button" type="button" data-theme-toggle aria-label="Ativar tema escuro"
+                    title="Ativar tema escuro" aria-pressed="false">
+                    <i class="ri-moon-line" data-theme-icon aria-hidden="true"></i>
+                </button>
+                <button class="icon-button" type="button" aria-label="Configurações" title="Configurações">
+                    <i class="ri-settings-3-line" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main publish-main" aria-label="Publicação de artigo">
+            <p class="empty-message">Carregando arquivo...</p>
+        </main>
+    </div>
+</body>
+
+</html>
