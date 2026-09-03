@@ -113,6 +113,15 @@
 
     const getLastLecture = () => localStorage.getItem(LECTURE_STORAGE_KEY);
 
+    const decodeQueryFile = (value) => {
+        const normalizedValue = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+        const binary = atob(normalizedValue);
+        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+    };
+
+    const getFileName = (filePath) => filePath.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+
     const getPreferredTheme = () => {
         const storedTheme = getStoredTheme();
 
@@ -1054,6 +1063,36 @@
         return true;
     };
 
+    const selectQueryFile = () => {
+        const encodedFile = new URLSearchParams(window.location.search).get("file");
+
+        if (!encodedFile) {
+            return;
+        }
+
+        let filePath;
+
+        try {
+            filePath = decodeQueryFile(encodedFile);
+        } catch (error) {
+            console.error(error);
+            window.alert(`File not file + ${encodedFile}`);
+            return;
+        }
+
+        const fileName = getFileName(filePath);
+        const lectureMatch = currentSections
+            .map((section) => ({ section, lecture: section.lectures.find((currentLecture) => currentLecture.name === fileName) }))
+            .find((match) => match.lecture);
+
+        if (!lectureMatch) {
+            window.alert(`File not file + ${filePath}`);
+            return;
+        }
+
+        renderLectureWorkspace(lectureMatch.section, lectureMatch.lecture);
+    };
+
     const openFolder = async () => {
         if (!window.showDirectoryPicker) {
             return;
@@ -1111,9 +1150,9 @@
         openFolderButton.addEventListener("click", openFolder);
         sectionListContainer?.addEventListener("click", toggleSidebarSection);
         sectionListContainer?.addEventListener("click", selectLecture);
-        restoreLastFolder();
     };
 
     initializeTheme();
     initializeFolderPicker();
+    restoreLastFolder().then(selectQueryFile);
 })();

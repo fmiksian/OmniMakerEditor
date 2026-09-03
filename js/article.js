@@ -72,6 +72,15 @@
     const clearLastArticle = () => localStorage.removeItem(ARTICLE_STORAGE_KEY);
     const getLastArticle = () => localStorage.getItem(ARTICLE_STORAGE_KEY);
 
+    const decodeQueryFile = (value) => {
+        const normalizedValue = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+        const binary = atob(normalizedValue);
+        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+    };
+
+    const getFileName = (filePath) => filePath.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+
     const getStoredArticleFilter = () => {
         const storedFilter = localStorage.getItem(ARTICLE_FILTER_STORAGE_KEY);
 
@@ -796,6 +805,34 @@
         return true;
     };
 
+    const selectQueryFile = () => {
+        const encodedFile = new URLSearchParams(window.location.search).get("file");
+
+        if (!encodedFile) {
+            return;
+        }
+
+        let filePath;
+
+        try {
+            filePath = decodeQueryFile(encodedFile);
+        } catch (error) {
+            console.error(error);
+            window.alert(`File not file + ${encodedFile}`);
+            return;
+        }
+
+        const fileName = getFileName(filePath);
+        const article = currentArticles.find((currentArticle) => currentArticle.name === fileName);
+
+        if (!article) {
+            window.alert(`File not file + ${filePath}`);
+            return;
+        }
+
+        renderArticleWorkspace(article);
+    };
+
     const createArticle = async () => {
         if (!currentDirectoryHandle) {
             resetMainMessage("Abra uma pasta antes de criar um artigo.");
@@ -856,6 +893,7 @@
 
             if (loaded) {
                 await saveLastFolder(directoryHandle);
+                selectQueryFile();
             }
         } catch (error) {
             if (error.name !== "AbortError") {
@@ -884,6 +922,7 @@
 
             if (directoryHandle) {
                 await loadDirectory(directoryHandle, { restoreArticle: true });
+                selectQueryFile();
             }
         } catch (error) {
             console.error(error);
@@ -904,5 +943,5 @@
     newArticleButton?.addEventListener("click", createArticle);
     openFolderButton?.addEventListener("click", openFolder);
     articleListContainer?.addEventListener("click", selectArticle);
-    initializeLastFolder();
+    initializeLastFolder().then(selectQueryFile);
 })();

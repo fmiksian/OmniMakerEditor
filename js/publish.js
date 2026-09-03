@@ -303,6 +303,22 @@
         context.restore();
     };
 
+    const downloadCanvasAsPng = (canvas, fileName) => new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                reject(new Error("não foi possível exportar o canvas"));
+                return;
+            }
+
+            const link = document.createElement("a");
+            link.download = fileName;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+            resolve();
+        }, "image/png");
+    });
+
     const renderPublishWorkspace = (article) => {
         if (!appMain) {
             return;
@@ -369,6 +385,7 @@
 
         const canvasGrid = document.createElement("div");
         canvasGrid.className = "publish-canvas-grid";
+        const canvases = [];
 
         const canvasImages = [
             { name: "square", source: "images/square.png" },
@@ -383,6 +400,7 @@
             const canvas = document.createElement("canvas");
             canvas.className = "publish-canvas";
             canvas.setAttribute("aria-label", `Canvas ${name}`);
+            canvases.push({ canvas, name });
 
             const image = new Image();
             image.onload = async () => {
@@ -427,6 +445,23 @@
         exportAllButton.className = "workspace-save-button publish-export-all-button";
         exportAllButton.type = "button";
         exportAllButton.textContent = "EXPORT ALL";
+        exportAllButton.addEventListener("click", async () => {
+            const fileName = article.name.replace(/\.[^/.]+$/, "");
+
+            exportAllButton.disabled = true;
+
+            try {
+                await Promise.all(canvases.map(({ canvas, name }) => downloadCanvasAsPng(
+                    canvas,
+                    `${fileName}_${name}.png`,
+                )));
+            } catch (error) {
+                console.error(error);
+                showError("não foi possível exportar as imagens");
+            } finally {
+                exportAllButton.disabled = false;
+            }
+        });
         previewFooter.append(exportAllButton);
         previewColumn.append(canvasGrid, previewFooter);
 
