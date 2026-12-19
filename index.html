@@ -10,6 +10,9 @@
 
 <body>
     <main class="home-page">
+        <button class="icon-button home-theme-toggle" type="button" data-theme-toggle aria-label="Ativar tema escuro" aria-pressed="false" title="Ativar tema escuro">
+            <i class="ri-moon-line" data-theme-icon aria-hidden="true"></i>
+        </button>
         <section class="tool-picker" aria-labelledby="tool-picker-title">
             <div class="tool-picker-heading">
                 <span class="tool-picker-mark" aria-hidden="true">M</span>
@@ -37,6 +40,40 @@
             </div>
         </section>
     </main>
+    <script>
+        (() => {
+            const KEY = "markeditor-theme";
+            const root = document.documentElement;
+            const btn = document.querySelector("[data-theme-toggle]");
+            const icon = document.querySelector("[data-theme-icon]");
+            const media = window.matchMedia("(prefers-color-scheme: dark)");
+            const stored = () => localStorage.getItem(KEY);
+            const preferred = () => {
+                const s = stored();
+                if (s === "dark" || s === "light") return s;
+                return media.matches ? "dark" : "light";
+            };
+            const apply = (theme, persist) => {
+                const dark = theme === "dark";
+                root.classList.toggle("dark", dark);
+                btn.setAttribute("aria-pressed", String(dark));
+                const label = dark ? "Ativar tema claro" : "Ativar tema escuro";
+                btn.setAttribute("aria-label", label);
+                btn.setAttribute("title", label);
+                icon.className = dark ? "ri-sun-line" : "ri-moon-line";
+                if (persist) localStorage.setItem(KEY, theme);
+            };
+            apply(preferred(), false);
+            btn.addEventListener("click", () => {
+                apply(root.classList.contains("dark") ? "light" : "dark", true);
+            });
+            media.addEventListener("change", (e) => {
+                if (stored() !== "dark" && stored() !== "light") {
+                    apply(e.matches ? "dark" : "light", false);
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

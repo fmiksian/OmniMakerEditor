@@ -31,10 +31,17 @@ html.dark body {
 }
 
 .home-page {
+    position: relative;
     display: grid;
     min-height: 100dvh;
     place-items: center;
     padding: calc(var(--spacing) * 6);
+}
+
+.home-theme-toggle {
+    position: absolute;
+    top: calc(var(--spacing) * 5);
+    right: calc(var(--spacing) * 5);
 }
 
 .tool-picker {

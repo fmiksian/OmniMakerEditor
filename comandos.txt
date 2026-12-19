@@ -1,0 +1,29 @@
+﻿Comandos usados para baixar e testar o OmniMakerEditor em H:\projetos
+
+1) Baixar do GitHub (ZIP) para H:\projetos
+$zip = 'C:\Users\Felipe\AppData\Local\Temp\opencode\OmniMakerEditor.zip'
+$dest = 'H:\projetos\OmniMakerEditor'
+Invoke-WebRequest -Uri 'https://github.com/fmiksian/OmniMakerEditor/archive/refs/heads/main.zip' -OutFile $zip -UseBasicParsing
+Expand-Archive -Path $zip -DestinationPath 'H:\projetos' -Force
+Rename-Item 'H:\projetos\OmniMakerEditor-main' 'OmniMakerEditor'
+
+Alternativa (git clone), se o drive aceitar:
+git clone --depth 1 https://github.com/fmiksian/OmniMakerEditor.git H:\projetos\OmniMakerEditor
+
+2) Subir o servidor local para teste (porta 8765, só nesta máquina)
+cd /d H:\projetos\OmniMakerEditor
+python -m http.server 8765 --bind 127.0.0.1
+
+Ou em segundo plano (PowerShell):
+Start-Process -FilePath python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1' -WorkingDirectory 'H:\projetos\OmniMakerEditor' -WindowStyle Hidden
+
+3) Teste rápido (respostas HTTP)
+PowerShell:
+$pages = '/','/index.html','/ibook.html','/article.html','/publish.html'
+foreach($p in $pages){ $r = Invoke-WebRequest -Uri ("http://127.0.0.1:8765"+$p) -UseBasicParsing -TimeoutSec 5; "$p -> $($r.StatusCode)" }
+
+4) Parar o servidor
+$p = Get-NetTCPConnection -LocalPort 8765 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
+if($p){ $p | ForEach-Object { Stop-Process -Id $_ -Force } }
+
+Observação: projeto estático (HTML/CSS/JS), sem suíte de testes automatizados; o teste feito foi abrir/servir as páginas e confirmar resposta 200.
